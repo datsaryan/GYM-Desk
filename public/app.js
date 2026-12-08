@@ -434,6 +434,7 @@ function showSettings() {
     '<div class="field"><label for="s-tpl">WhatsApp reminder text</label><textarea id="s-tpl">' + esc(db.template) + '</textarea><p class="meta" style="margin:0">Placeholders: {name} {plan} {gym} {when}</p></div>' +
     '<button class="btn primary block" data-action="save-settings" data-primary>Save settings</button>' +
     '<details><summary>Change password</summary><div class="field" style="margin-top:10px"><label for="pw-cur">Current password</label><input id="pw-cur" type="password" autocomplete="current-password"></div><div class="field"><label for="pw-new">New password (8+ characters)</label><input id="pw-new" type="password" autocomplete="new-password"></div><button class="btn sm" data-action="change-pw">Change password</button></details>' +
+    '<details><summary>Calorie Tracker</summary><p class="hint" style="margin-top:10px">Send members their personal link, and see the meals they photograph with calories and macros.</p><a class="btn sm" href="/trainer-meals">Open Calorie Tracker desk</a></details>' +
     '<details><summary>Backup</summary><p class="hint" style="margin-top:10px">Download every member, payment and visit as a file you can keep.</p><button class="btn sm" data-action="download">Download backup</button></details>' +
     '<div style="margin-top:18px"><button class="btn" data-action="logout">Log out</button></div>');
 }

@@ -64,3 +64,45 @@ create table if not exists checkins (
 );
 create unique index if not exists checkins_member_day on checkins (member_id, day);
 create index if not exists checkins_gym_at_idx on checkins (gym_id, at);
+
+-- Member portal + Calorie Tracker (safe to run repeatedly)
+alter table members add column if not exists access_token_hash text;
+alter table members add column if not exists calorie_goal int check (calorie_goal is null or calorie_goal between 800 and 10000);
+create unique index if not exists members_token_key on members (access_token_hash) where access_token_hash is not null;
+
+create table if not exists meal_photos (
+  id serial primary key,
+  gym_id int not null references gyms(id) on delete cascade,
+  member_id int not null references members(id) on delete cascade,
+  meal_type text not null default 'meal',
+  note text,
+  image bytea not null,
+  mime text not null,
+  trainer_comment text,
+  commented_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create index if not exists meal_photos_member_idx on meal_photos (member_id, created_at desc);
+create index if not exists meal_photos_gym_idx on meal_photos (gym_id, created_at desc);
+
+-- Calorie Tracker: the AI estimate (or the member's corrected values) for each meal
+alter table meal_photos add column if not exists dish text;
+alter table meal_photos add column if not exists calories int check (calories is null or calories between 0 and 10000);
+alter table meal_photos add column if not exists protein_g numeric(6,1);
+alter table meal_photos add column if not exists carbs_g numeric(6,1);
+alter table meal_photos add column if not exists fat_g numeric(6,1);
+alter table meal_photos add column if not exists fiber_g numeric(6,1);
+alter table meal_photos add column if not exists items jsonb;
+alter table meal_photos add column if not exists confidence text;
+alter table meal_photos add column if not exists ai_estimated boolean not null default false;
+
+-- Every AI scan, saved or not, so each member's daily limit also protects the API bill
+create table if not exists calorie_scans (
+  id serial primary key,
+  member_id int not null references members(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+create index if not exists calorie_scans_member_idx on calorie_scans (member_id, created_at desc);
+
+-- Free-tier storage: photos older than IMAGE_KEEP_DAYS are dropped, the numbers stay
+alter table meal_photos alter column image drop not null;

@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="My Gym">
 <meta name="referrer" content="no-referrer">
-<title>My Gym</title>
+<title>My Gym · Calorie Tracker</title>
 <style>
   :root{
     --ink:#17243B; --paper:#F3F5F8; --card:#fff; --line:#D9DFE7;
@@ -80,6 +80,44 @@
   .coach small{display:block; color:var(--muted); margin-bottom:2px}
   .del{background:none; border:0; color:var(--muted); font:inherit; font-size:14px; padding:8px 0 0; cursor:pointer; text-decoration:underline}
 
+
+  /* Calorie Tracker */
+  .today{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px}
+  .today .big{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap}
+  .today .big b{font-size:44px; line-height:1; letter-spacing:-.03em}
+  .today .big span{color:var(--muted); font-size:16px}
+  .macros{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px}
+  .macro{border-radius:12px; padding:10px 12px; background:#F3F5F8}
+  .macro b{display:block; font-size:20px; letter-spacing:-.01em}
+  .macro small{color:var(--muted); font-size:13px}
+  .macro.p{border-left:4px solid var(--mint)} .macro.c{border-left:4px solid var(--amber)} .macro.f{border-left:4px solid var(--red)}
+  .goalrow{margin-top:14px; font-size:14px; color:var(--muted)}
+  .link{background:none; border:0; padding:0; font:inherit; color:var(--ink); text-decoration:underline; cursor:pointer}
+  #goalForm{display:none; gap:8px; margin-top:10px} #goalForm.show{display:flex}
+  #goalForm input{flex:1; min-width:0; font:inherit; font-size:16px; padding:10px; border-radius:10px; border:1px solid var(--line)}
+  #goalForm .btn{width:auto; padding:10px 16px; font-size:15px}
+
+  #est{display:none; margin-top:14px} #est.show{display:block}
+  .estHead{display:flex; justify-content:space-between; align-items:center; gap:10px}
+  .estHead b{font-size:18px}
+  .conf{font-size:12px; font-weight:700; padding:3px 9px; border-radius:99px; background:#E6EBF1}
+  .conf.high{background:#D7F0E6; color:#12664B} .conf.low{background:#FFE9C2; color:#7A4B00}
+  .items{list-style:none; margin:10px 0 0; padding:0}
+  .items li{display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid var(--line)}
+  .items .nm{flex:1; min-width:0} .items .nm small{display:block; color:var(--muted)}
+  .items .kc{font-weight:700; white-space:nowrap}
+  .items button{background:none; border:0; color:var(--muted); font-size:22px; line-height:1; padding:4px 8px; cursor:pointer}
+  .portion{margin-top:12px; font-size:14px; color:var(--muted)}
+  .portion .chips{margin:6px 0 0}
+  .estTotals{margin-top:12px; padding:12px; border-radius:12px; background:#F3F5F8; display:grid; grid-template-columns:repeat(4,1fr); gap:6px; text-align:center}
+  .estTotals b{display:block; font-size:19px} .estTotals small{color:var(--muted); font-size:12px}
+  .disc{margin:12px 0 0; font-size:13px; color:var(--muted)}
+  .tip{margin:10px 0 0; padding:10px 12px; border-left:4px solid var(--mint); background:#EAF7F1; border-radius:6px; font-size:14px}
+  .err{margin-top:12px; padding:10px 12px; border-radius:10px; background:#FDECEA; color:#7A1F1A; font-size:15px}
+  .pills{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+  .pills span{font-size:13px; padding:3px 9px; border-radius:99px; background:#E6EBF1}
+  .pills .kcal{background:var(--ink); color:#fff; font-weight:700}
+
   .msg{padding:28px 20px; text-align:center; color:var(--muted)}
   #fatal{display:none; max-width:420px; margin:80px auto; padding:0 24px; text-align:center}
   #fatal h1{font-size:22px}
@@ -111,10 +149,22 @@
       <div class="due" id="due" hidden></div>
     </section>
 
-    <h2>Today's meals</h2>
-    <section class="add">
-      <p>Take a photo before you eat. Your trainer will review it and leave tips here.</p>
-      <button class="btn" id="camBtn" type="button">Take a meal photo</button>
+    <h2>Calorie Tracker</h2>
+    <section class="today" aria-label="Today's totals">
+      <div class="big"><b id="tCal">0</b><span id="tGoal">kcal eaten today</span></div>
+      <div class="bar" id="tBar" hidden><i></i></div>
+      <div class="macros">
+        <div class="macro p"><b id="tP">0 g</b><small>Protein</small></div>
+        <div class="macro c"><b id="tC">0 g</b><small>Carbs</small></div>
+        <div class="macro f"><b id="tF">0 g</b><small>Fat</small></div>
+      </div>
+      <div class="goalrow"><button class="link" id="goalBtn" type="button">Set daily calorie goal</button></div>
+      <form id="goalForm"><input id="goalIn" type="number" inputmode="numeric" min="800" max="10000" placeholder="e.g. 2200" aria-label="Daily calorie goal"><button class="btn" type="submit">Save</button></form>
+    </section>
+
+    <section class="add" style="margin-top:14px">
+      <p>Take a photo of your meal. The Calorie Tracker estimates the calories and macros, and you can correct it before saving.</p>
+      <button class="btn" id="camBtn" type="button">Photograph my meal</button>
       <button class="btn ghost" id="galBtn" type="button">Choose from gallery</button>
       <input id="camIn" type="file" accept="image/*" capture="environment" hidden>
       <input id="galIn" type="file" accept="image/*" hidden>
@@ -127,171 +177,41 @@
           <label class="chip"><input type="radio" name="mt" value="dinner"><span>Dinner</span></label>
           <label class="chip"><input type="radio" name="mt" value="snack"><span>Snack</span></label>
         </div>
-        <textarea id="note" maxlength="300" placeholder="Add a note for your trainer (optional)"></textarea>
+        <textarea id="note" maxlength="300" placeholder="What is it, and how much? e.g. 2 rotis, 1 katori dal (optional, makes the estimate better)"></textarea>
+
+        <div id="est" aria-live="polite">
+          <div class="estHead"><b id="estDish"></b><span class="conf" id="estConf"></span></div>
+          <ul class="items" id="estItems"></ul>
+          <div class="portion">Portion size
+            <div class="chips" role="radiogroup" aria-label="Portion size" id="estPortion"></div>
+          </div>
+          <div class="estTotals">
+            <div><b id="eCal">0</b><small>kcal</small></div>
+            <div><b id="eP">0</b><small>Protein g</small></div>
+            <div><b id="eC">0</b><small>Carbs g</small></div>
+            <div><b id="eF">0</b><small>Fat g</small></div>
+          </div>
+          <p class="tip" id="estTip" hidden></p>
+          <p class="disc">This is an AI estimate from a photo, usually within about 20 to 30 percent of the real numbers. Remove anything that is not on your plate and change the portion if it looks off.</p>
+        </div>
+        <div class="err" id="estErr" hidden></div>
+
         <div class="row">
           <button class="btn plain" id="cancel" type="button">Cancel</button>
-          <button class="btn" id="save" type="button">Save meal</button>
+          <button class="btn" id="analyze" type="button">Estimate calories</button>
+          <button class="btn" id="save" type="button" hidden>Save meal</button>
         </div>
+        <button class="del" id="skip" type="button" hidden>Save without numbers</button>
       </div>
     </section>
 
-    <h2>Your meal log</h2>
+    <h2>Your meals</h2>
     <div id="meals"><div class="msg">Loading…</div></div>
   </main>
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script>
-(() => {
-  const token = location.pathname.split('/').filter(Boolean).pop() || '';
-  const $ = (id) => document.getElementById(id);
-  const api = (p, o = {}) =>
-    fetch('/api/portal' + p, { ...o, headers: { ...(o.headers || {}), 'x-member-token': token } });
-
-  function toast(t) {
-    const el = $('toast'); el.textContent = t; el.classList.add('show');
-    clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2800);
-  }
-  const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
-  const fmtTime = (d) => new Date(d).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
-
-  // ---------- subscription ----------
-  async function loadMe() {
-    const r = await api('/me');
-    if (r.status === 401) { $('fatal').style.display = 'block'; return false; }
-    if (!r.ok) throw new Error('me failed');
-    const m = await r.json();
-    $('app').hidden = false;
-    $('name').textContent = m.name || 'Member';
-    $('plan').textContent = m.plan || 'Membership';
-    $('start').textContent = m.start ? 'Started ' + fmtDate(m.start) : '';
-    $('end').textContent = m.end ? 'Ends ' + fmtDate(m.end) : '';
-
-    if (m.end) {
-      const today = new Date(); today.setHours(0, 0, 0, 0);
-      const end = new Date(m.end); end.setHours(0, 0, 0, 0);
-      const left = Math.round((end - today) / 86400000);
-      const total = m.start ? Math.max(1, Math.round((end - new Date(m.start)) / 86400000)) : Math.max(left, 30);
-      const pct = Math.max(0, Math.min(100, (left / total) * 100));
-      const cls = left < 0 ? 'bad' : left <= 7 ? 'warn' : '';
-      $('daysNum').textContent = left < 0 ? Math.abs(left) : left;
-      $('daysLbl').textContent = left < 0 ? 'days ago, expired' : left === 1 ? 'day left' : 'days left';
-      $('status').textContent = left < 0 ? 'Expired' : left <= 7 ? 'Renew soon' : 'Active';
-      $('status').className = 'pill ' + cls;
-      $('bar').className = 'bar ' + cls;
-      requestAnimationFrame(() => { $('bar').firstElementChild.style.width = pct + '%'; });
-    } else {
-      $('daysNum').textContent = '–'; $('daysLbl').textContent = 'No end date set';
-      $('status').textContent = 'Active';
-    }
-    const due = Number(m.due);
-    if (due > 0) { $('due').hidden = false; $('due').textContent = 'Pending dues: ₹' + due.toLocaleString('en-IN'); }
-    return true;
-  }
-
-  // ---------- meal log ----------
-  async function loadMeals() {
-    const r = await api('/me/meals');
-    if (!r.ok) { $('meals').innerHTML = '<div class="msg">Could not load your meals.</div>'; return; }
-    const list = await r.json();
-    const box = $('meals'); box.textContent = '';
-    if (!list.length) { box.innerHTML = '<div class="msg">No meals yet. Tap "Take a meal photo" to add your first one.</div>'; return; }
-
-    for (const m of list) {
-      const card = document.createElement('article'); card.className = 'meal';
-      const img = document.createElement('img'); img.alt = m.meal_type + ' photo'; img.loading = 'lazy';
-      const body = document.createElement('div'); body.className = 'body';
-      const top = document.createElement('div'); top.className = 'top';
-      const b = document.createElement('b'); b.textContent = m.meal_type;
-      const s = document.createElement('span'); s.textContent = fmtTime(m.created_at);
-      top.append(b, s); body.append(top);
-      if (m.note) { const p = document.createElement('p'); p.className = 'note'; p.textContent = m.note; body.append(p); }
-      if (m.trainer_comment) {
-        const c = document.createElement('div'); c.className = 'coach';
-        const sm = document.createElement('small'); sm.textContent = 'From your trainer';
-        c.append(sm, document.createTextNode(m.trainer_comment)); body.append(c);
-      }
-      const del = document.createElement('button'); del.className = 'del'; del.textContent = 'Delete photo';
-      del.onclick = async () => {
-        if (!confirm('Delete this meal photo?')) return;
-        const r = await api('/me/meals/' + m.id, { method: 'DELETE' });
-        if (r.ok) { card.remove(); toast('Photo deleted'); } else toast('Could not delete. Try again.');
-      };
-      body.append(del);
-      card.append(img, body); box.append(card);
-
-      api('/me/meals/' + m.id + '/image').then(async (ir) => {
-        if (ir.ok) img.src = URL.createObjectURL(await ir.blob());
-      });
-    }
-  }
-
-  // ---------- photo capture + compression ----------
-  let pendingBlob = null, previewUrl = null;
-
-  function loadImage(file) {
-    return new Promise((res, rej) => {
-      const url = URL.createObjectURL(file); const img = new Image();
-      img.onload = () => { URL.revokeObjectURL(url); res(img); };
-      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('bad image')); };
-      img.src = url;
-    });
-  }
-  async function compress(file) {
-    const img = await loadImage(file);
-    const scale = Math.min(1, 1080 / Math.max(img.naturalWidth, img.naturalHeight));
-    const c = document.createElement('canvas');
-    c.width = Math.round(img.naturalWidth * scale); c.height = Math.round(img.naturalHeight * scale);
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    return new Promise((res, rej) => c.toBlob((b) => b ? res(b) : rej(new Error('compress failed')), 'image/jpeg', 0.72));
-  }
-  function guessMealType() {
-    const h = new Date().getHours();
-    return h < 11 ? 'breakfast' : h < 16 ? 'lunch' : h < 19 ? 'snack' : 'dinner';
-  }
-  function closeSheet() {
-    $('sheet').classList.remove('show'); pendingBlob = null;
-    if (previewUrl) URL.revokeObjectURL(previewUrl); previewUrl = null;
-    $('note').value = ''; $('camIn').value = ''; $('galIn').value = '';
-  }
-  async function onPick(e) {
-    const f = e.target.files[0]; if (!f) return;
-    try {
-      pendingBlob = await compress(f);
-      previewUrl = URL.createObjectURL(pendingBlob);
-      $('preview').src = previewUrl;
-      document.querySelector('input[name=mt][value=' + guessMealType() + ']').checked = true;
-      $('sheet').classList.add('show');
-      $('sheet').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    } catch { toast('Could not read that photo. Try another one.'); }
-  }
-
-  $('camBtn').onclick = () => $('camIn').click();
-  $('galBtn').onclick = () => $('galIn').click();
-  $('camIn').onchange = onPick; $('galIn').onchange = onPick;
-  $('cancel').onclick = closeSheet;
-  $('save').onclick = async () => {
-    if (!pendingBlob) return;
-    const btn = $('save'); btn.disabled = true; btn.textContent = 'Saving…';
-    const fd = new FormData();
-    fd.append('meal_type', document.querySelector('input[name=mt]:checked')?.value || 'meal');
-    fd.append('note', $('note').value);
-    fd.append('photo', pendingBlob, 'meal.jpg');
-    try {
-      const r = await api('/me/meals', { method: 'POST', body: fd });
-      if (r.ok) { toast('Meal saved'); closeSheet(); loadMeals(); }
-      else { const j = await r.json().catch(() => ({})); toast(j.error || 'Could not save. Try again.'); }
-    } catch { toast('No connection. Try again.'); }
-    btn.disabled = false; btn.textContent = 'Save meal';
-  };
-
-  // ---------- start ----------
-  (async () => {
-    try { if (await loadMe()) loadMeals(); }
-    catch { $('fatal').style.display = 'block'; $('fatal').querySelector('h1').textContent = 'Could not load'; }
-  })();
-})();
-</script>
+<script src="/member.js" defer></script>
 </body>
 </html>

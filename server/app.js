@@ -7,6 +7,8 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { withTx } = require('./db');
 const { todayISO, isValidISO, addMonths } = require('./dates');
+const { analyzeMeal: runAnalysis } = require('./calorie-ai');
+const memberPortal = require('./member-portal');
 
 const DEFAULT_TEMPLATE = 'Hi {name}, your {plan} membership at {gym} {when}. Please renew at the counter or by UPI so you can carry on without a break.';
 // Placeholder plans for a new gym. The owner edits names and prices in Settings.
@@ -67,7 +69,7 @@ function memberDTO(m, pays) {
   };
 }
 
-function createApp({ pool, jwtSecret, setupKey, authLimit = 30 }) {
+function createApp({ pool, jwtSecret, setupKey, authLimit = 30, analyzeMeal }) {
   const app = express();
   app.set('trust proxy', 1);
   app.use(helmet({
@@ -78,7 +80,7 @@ function createApp({ pool, jwtSecret, setupKey, authLimit = 30 }) {
         scriptSrc: ["'self'"],
         styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
         fontSrc: ['https://fonts.gstatic.com'],
-        imgSrc: ["'self'", 'data:'],
+        imgSrc: ["'self'", 'data:', 'blob:'],
         connectSrc: ["'self'"],
         frameAncestors: ["'none'"],
         objectSrc: ["'none'"],
@@ -110,6 +112,7 @@ function createApp({ pool, jwtSecret, setupKey, authLimit = 30 }) {
   });
 
   /* ---------- public ---------- */
+  app.get('/ping', (req, res) => res.json({ ok: true }));
   app.get('/healthz', wrap(async (req, res) => { await pool.query('select 1'); res.json({ ok: true }); }));
 
   app.get('/api/auth/status', wrap(async (req, res) => {
@@ -151,6 +154,10 @@ function createApp({ pool, jwtSecret, setupKey, authLimit = 30 }) {
     if (!u || !ok) throw new HttpError(401, 'Email or password is not correct.');
     res.json({ token: sign({ uid: u.id, gid: u.gym_id }) });
   }));
+
+  /* ---------- member portal + Calorie Tracker (members use their link token, staff routes use the login) ---------- */
+  const analyze = analyzeMeal || ((a) => runAnalysis(a));
+  app.use('/', memberPortal({ pool, staffAuth: auth, analyzeMeal: analyze, scansPerDay: Number(process.env.CALORIE_SCANS_PER_DAY) || 15 }));
 
   /* ---------- everything below needs a login ---------- */
   app.use('/api', auth);
